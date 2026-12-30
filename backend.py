@@ -70,6 +70,9 @@ class Backend():
                 coords.append(item["point"])
         return coords
 
+    def reload_data(self):
+        self.locations = self._import_data()
+
     def get_map(self, start, end):
         coords = self._get_coords(start, end)
         if hasattr(self, "heatmap"):
