@@ -14,7 +14,7 @@ class Backend():
                 self.locations = json.load(file)
         except FileNotFoundError:
             self.locations = []
-            self.locations = self._import_data()
+            self._import_data()
 
         self.map_center = [-22.40319, -45.53479]
         self.map_zoom = 15
