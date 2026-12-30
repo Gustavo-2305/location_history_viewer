@@ -15,7 +15,9 @@ class Backend():
         except FileNotFoundError:
             self.locations = []
             self.locations = self._import_data()
-        self.map = self._initialize_map()
+
+        self.map_center = [-22.40319, -45.53479]
+        self.map_zoom = 15
 
     def _import_data(self):
         try:
@@ -56,12 +58,6 @@ class Backend():
         print("\nrawSignals[0]position[0]: " + str(raw_data["rawSignals"][0]["position"]))
         print("\nuserLocationProfile[0]: " + str(raw_data["userLocationProfile"]))
 
-    def _initialize_map(self):
-        return fl.Map(
-            location=[-22.40319, -45.53479],
-            zoom_start=15
-        )
-
     def _get_coords(self, start, end):
         """start, end are the timestamps at the boundary defining the period, use unix time"""
         coords = []
@@ -75,10 +71,12 @@ class Backend():
 
     def get_map(self, start, end):
         coords = self._get_coords(start, end)
-        if hasattr(self, "heatmap"):
-            self.heatmap.remove()
-        self.heatmap = fl.FeatureGroup()
-        self.heatmap.add_to(self.map)
+
+        map = fl.Map(
+            location=self.map_center,
+            zoom_start=self.map_zoom
+        )
+
         HeatMap(
             coords,
             radius=10,
@@ -91,8 +89,34 @@ class Backend():
                 0.8: '#FF6666',
                 1.0: '#FF0000'
             }
-        ).add_to(self.heatmap)
-        return self.map
+        ).add_to(map)
+        return map
+
+    def update_pos(self, map_center, map_zoom):
+        self.map_center = [
+            map_center["lat"],
+            map_center["lng"]
+        ]
+        self.map_zoom = map_zoom
+
+def _get_unix(month):
+    timestamps = {
+    "Jan/2026": 1767236400,
+    "Fev":      1769914800,
+    "Mar":      1772334000,
+    "Abr":      1775012400,
+    "Mai":      1777604400,
+    "Jun":      1780282800,
+    "Jul":      1782874800,
+    "Ago":      1785553200,
+    "Set":      1788231600,
+    "Out":      1790823600,
+    "Nov":      1793502000,
+    "Dez":      1796094000,
+    "Jan/2027": 1798772400
+    }
+
+    return timestamps[month]
 
 # backend = Backend()
 
