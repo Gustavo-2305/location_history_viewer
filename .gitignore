@@ -224,5 +224,6 @@ __marimo__/
 
 # This Project
 data/*
+output/*
 *.html
 *.json
